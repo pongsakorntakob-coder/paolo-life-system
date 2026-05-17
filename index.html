@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paolo Life System</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f7f3ee;
+    color:#333;
+}
+
+#startPage{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+nav{
+    display:flex;
+    justify-content:center;
+    gap:6px;
+    background:white;
+    padding:8px;
+    border-bottom:1px solid #ddd;
+}
+
+.page{display:none;padding:12px;}
+.active{display:block;}
+
+.box{
+    background:white;
+    padding:12px;
+    margin:8px 0;
+    border-radius:12px;
+}
+
+button{
+    padding:8px 12px;
+    border:none;
+    background:#333;
+    color:white;
+    border-radius:10px;
+}
+
+input,select{
+    width:95%;
+    padding:6px;
+    margin:4px 0;
+}
+
+/* ตาราง */
+label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 8px;
+    margin:4px 0;
+    background:#fff;
+    border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+<div id="startPage">
+    <h1>Paolo Life System</h1>
+    <button onclick="start()">เข้าสู่ระบบชีวิต</button>
+</div>
+
+<!-- MAIN -->
+<div id="main" style="display:none;">
+
+<nav>
+    <button onclick="show('dashboard')">สรุป</button>
+    <button onclick="show('finance')">เงิน</button>
+    <button onclick="show('planner')">ตาราง</button>
+</nav>
+
+<!-- 📊 DASHBOARD -->
+<div id="dashboard" class="page active">
+    <div class="box">
+        <h2>📊 สรุปชีวิต</h2>
+
+        <h3>🎓 การเรียน</h3>
+        <ul>
+            <li>บริหาร / สารสนเทศ</li>
+            <li>เตรียมเข้ามหาลัย</li>
+        </ul>
+
+        <h3>👮 นายสิบ</h3>
+        <ul>
+            <li>อ่านข้อสอบตำรวจ</li>
+            <li>ฝึกวินัย</li>
+        </ul>
+
+        <h3>💻 โค้ด</h3>
+        <ul>
+            <li>HTML / JS</li>
+            <li>ทำเว็บของตัวเอง</li>
+        </ul>
+
+        <h3>🇨🇳 จีน</h3>
+        <ul>
+            <li>ฝึกทุกวัน</li>
+            <li>คำศัพท์ + ฟัง</li>
+        </ul>
+
+        <h3>🏃 ชีวิต</h3>
+        <ul>
+            <li>ออกกำลังกาย 20 นาที</li>
+            <li>นอน 23:00</li>
+        </ul>
+    </div>
+</div>
+
+<!-- 💰 FINANCE -->
+<div id="finance" class="page">
+    <div class="box">
+        <h2>💰 ระบบเงิน (แยกกอง)</h2>
+
+        <input id="desc" placeholder="รายการ">
+        <input id="amount" type="number" placeholder="จำนวนเงิน">
+
+        <select id="type">
+            <option value="income">รายรับ</option>
+            <option value="expense">รายจ่าย</option>
+        </select>
+
+        <select id="category">
+            <option value="study">🎓 เงินเรียน</option>
+            <option value="china">🇨🇳 เที่ยวจีน</option>
+            <option value="personal">🧾 ใช้ส่วนตัว</option>
+        </select>
+
+        <button onclick="addMoney()">เพิ่ม</button>
+
+        <hr>
+
+        <h3>📊 สรุปยอด</h3>
+        <div id="summary"></div>
+
+        <hr>
+
+        <h3>📒 Log</h3>
+        <div id="log"></div>
+    </div>
+</div>
+
+<!-- 📅 PLANNER -->
+<div id="planner" class="page">
+    <div class="box">
+        <h2>📅 ตารางชีวิต</h2>
+
+        <label><input type="checkbox"> ออกกำลังกาย 20 นาที</label>
+        <label><input type="checkbox"> อ่านนายสิบ</label>
+        <label><input type="checkbox"> ฝึกโค้ด</label>
+        <label><input type="checkbox"> ฝึกจีน</label>
+        <label><input type="checkbox"> นอน 23:00</label>
+    </div>
+</div>
+
+</div>
+
+<script>
+function start(){
+    document.getElementById("startPage").style.display="none";
+    document.getElementById("main").style.display="block";
+}
+
+function show(p){
+    document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+    document.getElementById(p).classList.add("active");
+}
+
+/* 💰 FINANCE SYSTEM */
+let data = JSON.parse(localStorage.getItem("finance")) || [];
+
+function addMoney(){
+    let d=document.getElementById("desc").value;
+    let a=document.getElementById("amount").value;
+    let t=document.getElementById("type").value;
+    let c=document.getElementById("category").value;
+
+    if(!d||!a) return;
+
+    data.push({desc:d,amount:Number(a),type:t,category:c});
+
+    localStorage.setItem("finance",JSON.stringify(data));
+
+    document.getElementById("desc").value="";
+    document.getElementById("amount").value="";
+
+    render();
+}
+
+function render(){
+    let log=document.getElementById("log");
+    let summary=document.getElementById("summary");
+
+    log.innerHTML="";
+    summary.innerHTML="";
+
+    let total={
+        study:0,
+        china:0,
+        personal:0
+    };
+
+    data.forEach(i=>{
+        let sign=i.type==="income"?1:-1;
+        total[i.category]+=i.amount*sign;
+
+        let color=i.type==="income"?"green":"red";
+
+        log.innerHTML+=`
+        <div style="background:white;padding:10px;margin:5px 0;border-radius:10px;">
+            <b>${i.desc}</b><br>
+            <small>${i.category}</small><br>
+            <span style="color:${color}">
+                ${i.type==="income"?"+":"-"}${i.amount}
+            </span>
+        </div>`;
+    });
+
+    summary.innerHTML=`
+        🎓 เงินเรียน: ${total.study} บาท<br>
+        🇨🇳 เที่ยวจีน: ${total.china} บาท<br>
+        🧾 ใช้ส่วนตัว: ${total.personal} บาท
+    `;
+}
+
+render();
+</script>
+
+</body>
+</html>
